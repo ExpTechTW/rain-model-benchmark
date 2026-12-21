@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rain-model-benchmark"
+version = "1.0.0"
+description = "Open, strictly causal, user-centric 0-60 minute rainfall nowcasting benchmark for Taiwan."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24.0",
+    "matplotlib>=3.7.0",
+    "pillow>=10.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["benchmark*"]
