@@ -57,7 +57,10 @@
 
 ## 2. 公開評測資料集
 
-本倉庫 `data/` 內建精簡公開資料包（總計約 **4.6 MB**，衍生自中央氣象署政府開放資料），包含「嚴格因果輸入檔」與「地面實測真值檔」，下載後可直接評測：
+本倉庫 `data/` 內建精簡公開資料包（Git 內建約 **4.8 MB**，衍生自中央氣象署政府開放資料與公開地形 DEM），並於 GitHub Release 提供選配的 `Dec20_Winter` CWA 2 分鐘單站雷達原圖包（約 170 MB，100% 政府開放資料），下載後即可開始評測：
+
+- **`Dec20_Winter`（冬季東北季風，2026-12-20）**：**100% 全公開多源齊全**——包含 10m 複合雷達、10m 雨量站、地形 DEM、873 站 CWA 地面氣象站逐時觀測、CWA 官方 1h QPF，以及可一鍵下載的 CWA 2m 高頻單站雷達原圖，**零受限來源**，可完全公平頭對頭對決（含全島與 1 分鐘高頻軌）。
+- **`Jul27_Thunderstorm`（夏季午後雷陣雨）與 `Aug09_Monsoon`（西南氣流）**：倉庫內建 100% 公開的 10m 複合雷達、10m 雨量站與地形 DEM；不含任何具授權限制的外部歷史研究資料庫檔案（詳見 [`data/README.md`](data/README.md)）。
 
 ### 三大獨立測試天氣型態（全島 1,308 座 CWA 雨量站，共 90,252 站時）
 
@@ -113,7 +116,11 @@
 
 ## 4. 官方對照成績單（目前最強單一版本 vs CWA vs JMA vs 參考上限）
 
-> 說明：以下僅列出本團隊 **目前最強單一版本（ExpTech Rain-Model Current Best）** 的統一成績（全部表格皆來自同一系統，不跨版本拼湊最佳值，亦不公開模型架構與訓練方法），並並列 **CWA 官方 1 小時 QPF**、**日本氣象廳 JMA HRPN 公開文獻數值**、**公開 10 分鐘雷達持續法基線** 與 **事後未來雷達原始 Z-R 非因果參考**。
+> **資料範圍與公平對比提醒（請先看）**
+> 1. **考題與真值 100% 相同**：下方所有模型、CWA 官方與基線成績，均由本倉庫 `data/gt_*.npz` 透過 `python -m benchmark.evaluate` 計算得出（僅 JMA 為日本公開文獻參考）。
+> 2. **`Dec20_Winter` 輸入條件 100% 公開對等**：`ExpTech Current Best` 於 `Dec20_Winter` 使用之全部輸入皆為 CWA 政府開放資料（已全數包含於本倉庫 `data/` 與 GitHub Release `dec20_cwa_2m_radar_open.tar`，**零受限來源**）。
+> 3. **`Jul27` / `Aug09` 輸入條件差異**：`ExpTech Current Best` 於此兩日另使用了同時間段、同樣遵守嚴格延遲規範的額外歷史多源觀測（因涉及外部資料庫授權，本倉庫不提供再散佈）。若您僅以本倉庫內建的 10m 雷達＋雨量站＋DEM 基本包評測此兩日，請留意輸入組別差異。
+> 4. **統一單一版本**：全部表格皆來自同一系統，不跨版本拼湊最佳值，亦不公開模型架構與訓練方法。
 
 ### 表 1：1 小時累積雨量定量對決（氣象標準指標 — 與 CWA 官方 1h QPF 同場對比）
 
@@ -229,6 +236,14 @@ python -m benchmark.evaluate \
   --out-json outputs/persistence_report.json
 ```
 
+### Step 2.5（選配）：下載 `Dec20_Winter` CWA 2 分鐘高頻雷達公開包（約 170 MB）
+
+若您的模型需要實測 1 分鐘高頻軌或在 `Dec20_Winter` 使用完整的 CWA 公開多源輸入（2 分鐘單站雷達原圖），執行以下指令即可自 GitHub Release 下載並自動驗證 SHA256：
+
+```bash
+python scripts/fetch_dec20_2m_radar.py
+```
+
 ### Step 3：評測自己的模型
 
 將模型輸出存為標準 `.npz` 格式（詳見 [`BENCHMARK_PROTOCOL.md`](BENCHMARK_PROTOCOL.md)）：
@@ -285,11 +300,15 @@ rain-model-benchmark/
 │   └── evaluate.py                  # 統一命令列評測入口
 ├── baselines/
 │   └── run_persistence_baseline.py  # 公開 10m 雷達持續法最小示範模板
+├── scripts/
+│   └── fetch_dec20_2m_radar.py      # 一鍵下載並驗證 Dec20 CWA 2m 公開雷達 Release 包
 ├── data/
 │   ├── README.md                    # 資料欄位、網格座標與 CWA 開放資料授權說明
 │   ├── stations.json                # 1,308 座測站固定索引、座標、海拔與 5-Fold 留己分折
 │   ├── manifest.json                # 測試事件時間戳（UTC+8 / Epoch）、延遲規範與 SHA256
 │   ├── inputs_public_cwa_3season.npz# 嚴格因果公開 CWA 10m 雷達與過去雨量輸入（3.7 MB）
+│   ├── terrain_taiwan_dem.npz       # 台灣純地形海拔與陸地遮罩（137 KB）
+│   ├── inputs_dec20_surface_weather.npz # Dec20 嚴格因果 CWA 地面氣象站逐時觀測（55 KB）
 │   ├── gt_full_island_3season.npz   # 全島三季實測真值、CWA 1h QPF 與參考基線（0.6 MB）
 │   └── gt_1min_dec20_6st.npz        # 1 分鐘 6 測站 726 視窗實測真值（9 KB）
 ├── results/

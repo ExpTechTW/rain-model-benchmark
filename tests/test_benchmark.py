@@ -142,6 +142,29 @@ class TestCausalityAuditAndEndToEnd(unittest.TestCase):
         a = evaluate_1h_accum(p6.mean(axis=1), o6.mean(axis=1), o6)
         self.assertEqual(a["mae_mm"], 0.0)
 
+    def test_open_data_manifest_checksums_and_causality(self) -> None:
+        import hashlib
+        import json
+
+        man = json.loads((DATA_DIR / "manifest.json").read_text())
+        for fname, expected in man["files_sha256"].items():
+            fp = DATA_DIR / fname
+            self.assertTrue(fp.exists(), f"Missing data file {fname}")
+            actual = hashlib.sha256(fp.read_bytes()).hexdigest()
+            self.assertEqual(actual, expected, f"SHA256 mismatch for {fname}")
+
+        # Verify DEM grid aligns identically with 10m radar input grid
+        dem = np.load(DATA_DIR / "terrain_taiwan_dem.npz")
+        inp = np.load(DATA_DIR / "inputs_public_cwa_3season.npz")
+        self.assertEqual(dem["elev_m"].shape, (384, 256))
+        self.assertAlmostEqual(float(dem["grid_lon0"]), float(inp["grid_lon0"]), places=6)
+        self.assertAlmostEqual(float(dem["grid_lat0"]), float(inp["grid_lat0"]), places=6)
+
+        # Verify Dec20 surface weather has ZERO post-cutoff timestamps (> max_twall - 600s)
+        wx = np.load(DATA_DIR / "inputs_dec20_surface_weather.npz")
+        max_twall = int(inp["Dec20_Winter__ts_wall"].max())
+        self.assertTrue(np.all(wx["ts_epoch"] <= max_twall - 600))
+
 
 if __name__ == "__main__":
     unittest.main()

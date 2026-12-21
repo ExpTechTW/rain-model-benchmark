@@ -319,6 +319,22 @@
     "stations.json": "6f9fff49e088b609194976980475c8ea2e04e3796db2e46f3d8800fff05c1c8b",
     "inputs_public_cwa_3season.npz": "d2ee64b9cdf533cf0edf753d46b790bb208ef1421c385b89b01444527685306c",
     "gt_full_island_3season.npz": "aa9749fe17be6afd45633d164c8c9d110b1b4c924268a7af87db55fd3a6ee61d",
-    "gt_1min_dec20_6st.npz": "02fe354804d2d3e370b6228a4afdd2c66767308e44c6822028a2ba4be9ba34af"
+    "gt_1min_dec20_6st.npz": "02fe354804d2d3e370b6228a4afdd2c66767308e44c6822028a2ba4be9ba34af",
+    "terrain_taiwan_dem.npz": "668d1ec09d516470c2388ae4fe54f5de4832c45642624423136c15b9d47a02d3",
+    "inputs_dec20_surface_weather.npz": "f0095927e9e28717fc023dbe9c5535fcdc977384d81e5bd9fdd0e9ceb7a97b03"
+  },
+  "optional_release_assets": {
+    "dec20_cwa_2m_radar_open.tar": {
+      "description": "Strictly causal CWA public 2-min single-site radar PNGs (RCSL/RCNT/RCLY, 2026-12-20 09:00-13:48 CST, 100% CWA Open Data).",
+      "release_tag": "v1.0.0",
+      "repo": "ExpTechTW/rain-model-benchmark",
+      "size_bytes": 169789440,
+      "frame_counts": {
+        "RCSL": 142,
+        "RCNT": 143,
+        "RCLY": 146
+      },
+      "sha256": "03592cc0622a6c4cda0ef61b0c3fc249e3fcb6dd4cdfffcdc2a7291efe7daadd"
+    }
   }
 }

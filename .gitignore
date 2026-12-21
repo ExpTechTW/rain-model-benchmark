@@ -8,6 +8,9 @@ build/
 .venv/
 venv/
 outputs/
+data/dec20_cwa_2m_radar/
+*.tar
+*.tar.gz
 *.gif
 *.png
 !assets/*.png
